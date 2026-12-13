@@ -79,7 +79,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           <LogoutButton />
         </div>
         <header className="pt-4 text-center">
-          <h1 className="text-screen-title font-bold">СЛОМАНО</h1>
+          <h1 className="text-screen-title font-bold">Карта переезда</h1>
           <p className="mx-auto mt-2 max-w-80 text-subtitle leading-snug text-muted">
             Отслеживайте свою готовность
             <br />к переезду в процентах
