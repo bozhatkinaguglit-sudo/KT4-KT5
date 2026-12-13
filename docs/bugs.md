@@ -5,7 +5,7 @@
 - **Как нашли:** при ручной проверке регистрации в КТ-3: все зарегистрированные пользователи в таблице profiles оказались с role = landlord.
 - **Коммит, где баг появился:** `d21de67`
 - **Ветка с фиксом:** `fix/role-tenant`
-- **Pull request:** ВСТАВЬ ССЫЛКУ
+- **Pull request:** https://github.com/bozhatkinaguglit-sudo/KT4-KT5/pull/1
 
 ### Шаги воспроизведения
 
@@ -36,4 +36,4 @@
 
 - Красный прогон CI (коммит с тестом, без фикса): https://github.com/bozhatkinaguglit-sudo/KT4-KT5/actions/runs/49159450554
 - Зелёный прогон CI (коммит с фиксом): https://github.com/bozhatkinaguglit-sudo/KT4-KT5/actions/runs/49163081283
-- Фикс влит через pull request: ССЫЛКА
+- Фикс влит через pull request: https://github.com/bozhatkinaguglit-sudo/KT4-KT5/pull/1
