@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import * as Sentry from "@sentry/nextjs";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { formatPriceRub, type FlatRecord } from "@/lib/flat-records";
@@ -45,6 +46,7 @@ export function DocumentChecklist({
         );
 
         if (insertError) {
+          Sentry.captureException(insertError);
           setAcknowledged(previousValue);
           setError("Не получилось сохранить отметку. Попробуйте ещё раз.");
           return;
@@ -57,12 +59,14 @@ export function DocumentChecklist({
           .eq("flat_id", flat.id);
 
         if (deleteError) {
+          Sentry.captureException(deleteError);
           setAcknowledged(previousValue);
           setError("Не получилось сохранить отметку. Попробуйте ещё раз.");
           return;
         }
       }
-    } catch {
+    } catch (error) {
+      Sentry.captureException(error);
       setAcknowledged(previousValue);
       setError("Не получилось сохранить отметку. Попробуйте ещё раз.");
     } finally {

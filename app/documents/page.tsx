@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import * as Sentry from "@sentry/nextjs";
 import { DocumentChecklist } from "@/components/document-checklist";
 import { PhoneShell } from "@/components/phone-shell";
 import { createClient } from "@/lib/supabase/server";
@@ -81,6 +82,7 @@ export default async function DocumentsPage({ searchParams }: DocumentsPageProps
         .maybeSingle();
 
       if (error) {
+        Sentry.captureException(error);
         loadFailed = true;
       } else {
         flat = (data as FlatRecord | null) ?? null;
@@ -94,6 +96,7 @@ export default async function DocumentsPage({ searchParams }: DocumentsPageProps
         .maybeSingle();
 
       if (error) {
+        Sentry.captureException(error);
         loadFailed = true;
       } else {
         flat = (data as FlatRecord | null) ?? null;

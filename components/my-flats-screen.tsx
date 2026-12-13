@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import * as Sentry from "@sentry/nextjs";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogoutButton } from "@/components/logout-button";
@@ -110,6 +111,7 @@ export function MyFlatsScreen({ initialFlats, ownerId, state }: Props) {
           .single();
 
         if (error || !data) {
+          if (error) Sentry.captureException(error);
           setErrors({ form: "Не получилось сохранить, попробуйте ещё раз." });
           return;
         }
@@ -130,6 +132,7 @@ export function MyFlatsScreen({ initialFlats, ownerId, state }: Props) {
           .single();
 
         if (error || !data) {
+          if (error) Sentry.captureException(error);
           setErrors({ form: "Не получилось сохранить, попробуйте ещё раз." });
           return;
         }
@@ -138,7 +141,8 @@ export function MyFlatsScreen({ initialFlats, ownerId, state }: Props) {
         closeForm();
         router.refresh();
       }
-    } catch {
+    } catch (error) {
+      Sentry.captureException(error);
       setErrors({ form: "Не получилось сохранить, попробуйте ещё раз." });
     } finally {
       setSaving(false);
@@ -158,6 +162,7 @@ export function MyFlatsScreen({ initialFlats, ownerId, state }: Props) {
         .eq("owner_id", ownerId);
 
       if (error) {
+        Sentry.captureException(error);
         setListError("Не получилось удалить, попробуйте ещё раз.");
         return;
       }
@@ -165,7 +170,8 @@ export function MyFlatsScreen({ initialFlats, ownerId, state }: Props) {
       setFlats((prev) => prev.filter((flat) => flat.id !== flatId));
       setConfirmDeleteId(null);
       router.refresh();
-    } catch {
+    } catch (error) {
+      Sentry.captureException(error);
       setListError("Не получилось удалить, попробуйте ещё раз.");
     } finally {
       setDeletingId(null);
