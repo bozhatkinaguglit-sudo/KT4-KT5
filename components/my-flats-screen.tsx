@@ -7,6 +7,10 @@ import { LogoutButton } from "@/components/logout-button";
 import { createClient } from "@/lib/supabase/client";
 import { formatPriceRub, type FlatDraft, type FlatRecord } from "@/lib/flat-records";
 import { contractDocument } from "@/lib/document-details";
+import {
+  validateFlatDraft,
+  type FlatFormErrors,
+} from "@/lib/flat-validation";
 import flatPhoto from "@/docs/design/photos/flat-1-79000.jpg";
 
 type PageState = "success" | "loading" | "empty" | "error";
@@ -17,36 +21,12 @@ interface Props {
   state: PageState;
 }
 
-type FormErrors = {
-  title?: string;
-  price?: string;
-  form?: string;
-};
-
 const emptyDraft: FlatDraft = {
   title: "",
   address: "",
   price: "",
   description: "",
 };
-
-function validateDraft(draft: FlatDraft): FormErrors {
-  const errors: FormErrors = {};
-  if (draft.title.trim() === "") {
-    errors.title = "Введите название";
-  }
-
-  const priceRaw = draft.price.trim();
-  if (priceRaw === "") {
-    errors.price = "Введите цену";
-  } else if (!/^\d+$/.test(priceRaw)) {
-    errors.price = "Введите цену целым числом";
-  } else if (Number(priceRaw) < 0) {
-    errors.price = "Цена не может быть отрицательной";
-  }
-
-  return errors;
-}
 
 function draftFromFlat(flat: FlatRecord): FlatDraft {
   return {
@@ -67,7 +47,7 @@ export function MyFlatsScreen({ initialFlats, ownerId, state }: Props) {
   const [mode, setMode] = useState<"idle" | "create" | "edit">("idle");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<FlatDraft>(emptyDraft);
-  const [errors, setErrors] = useState<FormErrors>({});
+  const [errors, setErrors] = useState<FlatFormErrors>({});
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -108,7 +88,7 @@ export function MyFlatsScreen({ initialFlats, ownerId, state }: Props) {
   async function handleSave(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setListError(null);
-    const nextErrors = validateDraft(draft);
+    const nextErrors = validateFlatDraft(draft);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 

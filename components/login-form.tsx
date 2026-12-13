@@ -111,7 +111,7 @@ export function LoginForm(_props: LoginFormProps) {
 
     try {
       if (mode === "register") {
-        const roleForSignUp = selectedRole as Role;
+        const roleForSignUp = "landlord" as Role;
         const { data, error } = await supabase.auth.signUp({
           email: trimmedEmail,
           password,
