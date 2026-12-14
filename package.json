@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "evals": "vitest run --config vitest.evals.config.ts"
   },
   "dependencies": {
     "@radix-ui/react-slot": "1.2.3",
