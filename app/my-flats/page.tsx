@@ -1,8 +1,15 @@
+import * as Sentry from "@sentry/nextjs";
 import { redirect } from "next/navigation";
 import { MyFlatsScreen } from "@/components/my-flats-screen";
 import { PhoneShell } from "@/components/phone-shell";
 import { createClient } from "@/lib/supabase/server";
 import { homePathForRole, isRole } from "@/lib/auth";
+import { resolveLlmUiState } from "@/lib/ai-check";
+import {
+  latestDocumentsByFlat,
+  type DocumentRecord,
+  type ParsedDocument,
+} from "@/lib/documents";
 import type { FlatRecord } from "@/lib/flat-records";
 
 type PageState = "success" | "loading" | "empty" | "error";
@@ -41,6 +48,7 @@ export default async function MyFlatsPage({ searchParams }: MyFlatsPageProps) {
 
   const params = await searchParams;
   const state = resolveState(params.state);
+  const llmState = resolveLlmUiState(params.llm);
 
   let flats: FlatRecord[] = [];
   if (state === "success") {
@@ -53,9 +61,35 @@ export default async function MyFlatsPage({ searchParams }: MyFlatsPageProps) {
     flats = (data ?? []) as FlatRecord[];
   }
 
+  let initialDocuments: Record<string, ParsedDocument> = {};
+  if (state === "success" && flats.length > 0) {
+    const { data, error } = await supabase
+      .from("documents")
+      .select("flat_id,contract_text,ai_hints,ai_checked_at,created_at")
+      .in(
+        "flat_id",
+        flats.map((flat) => flat.id),
+      )
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      Sentry.captureException(error);
+    } else {
+      initialDocuments = latestDocumentsByFlat(
+        (data ?? []) as DocumentRecord[],
+      );
+    }
+  }
+
   return (
     <PhoneShell activeTab="profile">
-      <MyFlatsScreen initialFlats={flats} ownerId={user.id} state={state} />
+      <MyFlatsScreen
+        initialFlats={flats}
+        ownerId={user.id}
+        state={state}
+        initialDocuments={initialDocuments}
+        llmState={llmState}
+      />
     </PhoneShell>
   );
 }

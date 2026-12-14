@@ -8,6 +8,7 @@ import {
 import {
   MAX_CONTRACT_CHARS,
   MIN_CONTRACT_CHARS,
+  NOT_CONTRACT_MARKER,
 } from "@/lib/llm/schema";
 import { createClient } from "@/lib/supabase/server";
 
@@ -121,7 +122,9 @@ export async function POST(request: Request) {
 
     const result = await checkContract(contractText);
     const aiCheckedAt = new Date().toISOString();
-    const hints = result.is_rental_contract ? result.points : [];
+    const hints = result.is_rental_contract
+      ? result.points
+      : NOT_CONTRACT_MARKER;
 
     if (existing) {
       const { error: updateError } = await supabase

@@ -22,6 +22,13 @@ export const MAX_ADVICE_CHARS = 500;
 
 const SEVERITIES: readonly HintSeverity[] = ["low", "medium", "high"];
 
+export const NOT_CONTRACT_MARKER = { is_rental_contract: false } as const;
+
+export interface StoredHints {
+  hints: AiHintPoint[];
+  notContract: boolean;
+}
+
 export class ModelResponseError extends Error {
   constructor() {
     super("Не удалось разобрать ответ ИИ, попробуйте ещё раз");
@@ -102,4 +109,28 @@ export function parseModelResponse(raw: string): ContractCheckResult {
     is_rental_contract: parsed.is_rental_contract,
     points: parsed.points.map(readPoint),
   };
+}
+
+export function parseHintPoints(value: unknown): AiHintPoint[] {
+  if (!Array.isArray(value) || value.length > MAX_POINTS) {
+    throw new ModelResponseError();
+  }
+
+  return value.map(readPoint);
+}
+
+export function parseStoredHints(value: unknown): StoredHints {
+  if (Array.isArray(value)) {
+    try {
+      return { hints: parseHintPoints(value), notContract: false };
+    } catch {
+      return { hints: [], notContract: false };
+    }
+  }
+
+  if (isRecord(value) && value.is_rental_contract === false) {
+    return { hints: [], notContract: true };
+  }
+
+  return { hints: [], notContract: false };
 }

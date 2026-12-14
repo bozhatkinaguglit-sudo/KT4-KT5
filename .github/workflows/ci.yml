@@ -14,6 +14,7 @@ jobs:
       TEST_LANDLORD_PASSWORD: ${{ secrets.TEST_LANDLORD_PASSWORD }}
       TEST_TENANT_EMAIL: ${{ secrets.TEST_TENANT_EMAIL }}
       TEST_TENANT_PASSWORD: ${{ secrets.TEST_TENANT_PASSWORD }}
+      LLM_MOCK: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -4,10 +4,13 @@ import Image from "next/image";
 import * as Sentry from "@sentry/nextjs";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ContractCheck } from "@/components/contract-check";
 import { LogoutButton } from "@/components/logout-button";
 import { createClient } from "@/lib/supabase/client";
 import { formatPriceRub, type FlatDraft, type FlatRecord } from "@/lib/flat-records";
 import { contractDocument } from "@/lib/document-details";
+import type { LlmUiState } from "@/lib/ai-check";
+import type { ParsedDocument } from "@/lib/documents";
 import {
   validateFlatDraft,
   type FlatFormErrors,
@@ -20,6 +23,8 @@ interface Props {
   initialFlats: FlatRecord[];
   ownerId: string;
   state: PageState;
+  initialDocuments: Record<string, ParsedDocument>;
+  llmState: LlmUiState | null;
 }
 
 const emptyDraft: FlatDraft = {
@@ -42,7 +47,13 @@ function LoadingBlock({ className }: { className: string }) {
   return <div className={`animate-pulse rounded-card bg-track/40 ${className}`} aria-hidden="true" />;
 }
 
-export function MyFlatsScreen({ initialFlats, ownerId, state }: Props) {
+export function MyFlatsScreen({
+  initialFlats,
+  ownerId,
+  state,
+  initialDocuments,
+  llmState,
+}: Props) {
   const router = useRouter();
   const [flats, setFlats] = useState<FlatRecord[]>(initialFlats);
   const [mode, setMode] = useState<"idle" | "create" | "edit">("idle");
@@ -371,7 +382,7 @@ export function MyFlatsScreen({ initialFlats, ownerId, state }: Props) {
             ) : null}
 
             <div className="mt-5 flex flex-col gap-5">
-              {flats.map((flat) => (
+              {flats.map((flat, index) => (
                 <section key={flat.id} aria-label={flat.title} className="flex flex-col gap-3">
                   <article className="flex items-center gap-3 rounded-card border border-muted/50 bg-surface p-card">
                     <Image
@@ -469,14 +480,11 @@ export function MyFlatsScreen({ initialFlats, ownerId, state }: Props) {
                     )}
                   </article>
 
-                  <div className="rounded-card border border-muted/30 p-1">
-                    <button
-                      type="button"
-                      className="flex w-full items-center justify-center rounded-card bg-accent px-4 py-3 text-subtitle font-bold text-text"
-                    >
-                      Попросить ИИ проверить
-                    </button>
-                  </div>
+                  <ContractCheck
+                    flatId={flat.id}
+                    initialDocument={initialDocuments[flat.id]}
+                    demoState={index === 0 ? llmState : null}
+                  />
                 </section>
               ))}
             </div>

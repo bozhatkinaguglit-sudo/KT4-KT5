@@ -4,6 +4,12 @@ import * as Sentry from "@sentry/nextjs";
 import { DocumentChecklist } from "@/components/document-checklist";
 import { PhoneShell } from "@/components/phone-shell";
 import { createClient } from "@/lib/supabase/server";
+import { resolveLlmUiState } from "@/lib/ai-check";
+import {
+  parseDocumentRow,
+  type DocumentRecord,
+  type ParsedDocument,
+} from "@/lib/documents";
 import type { FlatRecord } from "@/lib/flat-records";
 
 type PageState = "success" | "loading" | "empty" | "error";
@@ -67,11 +73,14 @@ export default async function DocumentsPage({ searchParams }: DocumentsPageProps
 
   const params = await searchParams;
   const state = resolveState(params.state);
+  const llmState = resolveLlmUiState(params.llm);
   const flatId = getSingleParam(params.flat);
 
   let flat: FlatRecord | null = null;
   let acknowledged = false;
   let loadFailed = false;
+  let aiDocument: ParsedDocument | null = null;
+  let documentLoadFailed = false;
 
   if (state === "success") {
     if (flatId) {
@@ -104,6 +113,21 @@ export default async function DocumentsPage({ searchParams }: DocumentsPageProps
     }
 
     if (flat && !loadFailed) {
+      const { data: documentRow, error: documentError } = await supabase
+        .from("documents")
+        .select("flat_id,contract_text,ai_hints,ai_checked_at,created_at")
+        .eq("flat_id", flat.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (documentError) {
+        Sentry.captureException(documentError);
+        documentLoadFailed = true;
+      } else if (documentRow) {
+        aiDocument = parseDocumentRow(documentRow as DocumentRecord);
+      }
+
       const { data: ack } = await supabase
         .from("flat_acks")
         .select("flat_id")
@@ -163,6 +187,9 @@ export default async function DocumentsPage({ searchParams }: DocumentsPageProps
           flat={flat}
           userId={user.id}
           initialAcknowledged={acknowledged}
+          document={aiDocument}
+          documentLoadFailed={documentLoadFailed}
+          llmState={llmState}
         />
       ) : null}
     </PhoneShell>

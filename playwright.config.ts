@@ -20,6 +20,6 @@ export default defineConfig({
     url: "http://127.0.0.1:3100",
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
-    env: { COURSE_DEMO: "true", LLM_MODE: "fixture" },
+    env: { COURSE_DEMO: "true", LLM_MOCK: "1" },
   },
 });

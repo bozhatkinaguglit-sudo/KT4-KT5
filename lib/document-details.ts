@@ -10,12 +10,6 @@ export interface ContractDocument {
   previewAlt: string;
 }
 
-export interface AiHint {
-  id: string;
-  clause: string;
-  advice: string;
-}
-
 export const selectedFlat: Flat = {
   id: "flat-1",
   price: 79000,
@@ -33,19 +27,6 @@ export const contractDocument: ContractDocument = {
   preview: contractPreview,
   previewAlt: "Превью договора аренды",
 };
-
-export const aiHints: AiHint[] = [
-  {
-    id: "hint-1",
-    clause: "п. 4.2 — штраф за ранний выезд",
-    advice: "Две месячные аренды. Можно попросить снизить до одной",
-  },
-  {
-    id: "hint-2",
-    clause: "п. 5.2 — право поднимать цену в любой момент",
-    advice: "Можно попросить зафиксировать цену на весь срок",
-  },
-];
 
 export const aiDisclaimer = "Подсказка ИИ, не юридическая проверка";
 export const attentionTitle = "На что обратить внимание:";

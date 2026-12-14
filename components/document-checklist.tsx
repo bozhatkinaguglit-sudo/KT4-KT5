@@ -4,12 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import * as Sentry from "@sentry/nextjs";
 import { useState } from "react";
+import { AiHintCards, type AiBlockState } from "@/components/ai-hint-cards";
 import { createClient } from "@/lib/supabase/client";
 import { formatPriceRub, type FlatRecord } from "@/lib/flat-records";
+import type { LlmUiState } from "@/lib/ai-check";
+import type { ParsedDocument } from "@/lib/documents";
 import {
   acknowledgeLabel,
-  aiDisclaimer,
-  aiHints,
   attentionTitle,
   backToHomeLabel,
   contractDocument,
@@ -19,16 +20,36 @@ interface DocumentChecklistProps {
   flat: FlatRecord;
   userId: string;
   initialAcknowledged: boolean;
+  document: ParsedDocument | null;
+  documentLoadFailed: boolean;
+  llmState: LlmUiState | null;
 }
 
 export function DocumentChecklist({
   flat,
   userId,
   initialAcknowledged,
+  document,
+  documentLoadFailed,
+  llmState,
 }: DocumentChecklistProps) {
   const [acknowledged, setAcknowledged] = useState(initialAcknowledged);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const aiState: AiBlockState =
+    llmState === "loading"
+      ? "loading"
+      : llmState === "error" || documentLoadFailed
+        ? "error"
+        : llmState === "timeout"
+          ? "timeout"
+          : document?.notContract
+            ? "not_contract"
+            : document && document.hints.length > 0
+              ? "hints"
+              : "empty";
+  const aiHints = document?.hints ?? [];
 
   async function handleToggle(nextValue: boolean) {
     const previousValue = acknowledged;
@@ -112,25 +133,9 @@ export function DocumentChecklist({
           {attentionTitle}
         </h2>
 
-        <div className="mt-4 flex flex-col gap-3">
-          {aiHints.map((hint) => (
-            <article
-              key={hint.id}
-              className="rounded-card border border-muted/50 bg-surface p-4"
-            >
-              <p className="text-subtitle font-bold leading-snug text-text">
-                {hint.clause}
-              </p>
-              <p className="mt-2 text-card leading-snug text-muted-2">
-                {hint.advice}
-              </p>
-            </article>
-          ))}
+        <div className="mt-4">
+          <AiHintCards state={aiState} hints={aiHints} />
         </div>
-
-        <p className="mt-3 text-card leading-snug text-muted">
-          {aiDisclaimer}
-        </p>
       </section>
 
       <label className="mt-6 flex cursor-pointer items-start gap-3">
