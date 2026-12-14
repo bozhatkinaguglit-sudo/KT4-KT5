@@ -11,7 +11,7 @@
 
 ```bash
 git clone https://github.com/NASTASBERG-ux/-.git karta-pereezda
-cd karta-pereezda
+cd KT4-KT5
 npm ci
 npm run dev
 ```
