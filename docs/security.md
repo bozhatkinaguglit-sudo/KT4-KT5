@@ -52,3 +52,29 @@ $ git log -p --all | grep -E "eyJhbGci|sb_secret_|sb_publishable_" | head
 Закреплены в разделе «Ограничения агента» файла `CLAUDE.md` / `AGENTS.md`.
 
 
+
+## Повтор проверки: арендатор не может писать в чужое и не видит чужого
+
+Запросы выполняются в Supabase → SQL Editor. Они имитируют вход арендатора `tenant-test@test.ru`. В базе ничего не остаётся (`rollback`).
+
+**Запрос 1: арендатор пытается создать квартиру.** Ожидается ошибка с текстом «ХОРОШО …».
+
+```sql
+begin;
+select set_config('request.jwt.claims', json_build_object('sub', (select id from auth.users where email = 'tenant-test@test.ru'), 'role', 'authenticated')::text, true);
+set local role authenticated;
+do $$ begin insert into public.flats (owner_id, title, price_rub) values ((select auth.uid()), 'Взлом', 1); raise exception 'ПЛОХО: вставка прошла, защита не работает'; exception when insufficient_privilege then raise exception 'ХОРОШО: база не дала арендатору создать квартиру (%)', sqlerrm; end $$;
+rollback;
+```
+
+**Запрос 2: арендатор видит только свой профиль и не видит чужих отметок.** Ожидается `profiles_visible = 1`, `foreign_acks = 0`.
+
+```sql
+begin;
+select set_config('request.jwt.claims', json_build_object('sub', (select id from auth.users where email = 'tenant-test@test.ru'), 'role', 'authenticated')::text, true);
+set local role authenticated;
+select
+  (select count(*) from public.profiles) as profiles_visible,
+  (select count(*) from public.flat_acks where user_id <> (select auth.uid())) as foreign_acks;
+rollback;
+```
