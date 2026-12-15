@@ -1,4 +1,12 @@
+import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+
+// Локально Supabase-ключи и тестовые аккаунты лежат в .env.local.
+// Файл не читаем вручную и не печатаем значения; в CI файла нет — берутся Secrets.
+if (existsSync(".env.local")) {
+  process.loadEnvFile(".env.local");
+}
+
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: false,
